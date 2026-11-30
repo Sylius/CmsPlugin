@@ -154,4 +154,20 @@ final class ProductsGridByTaxonContentElementRendererTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         @new ProductsGridByTaxonContentElementRenderer($productRepositoryMock, $channelContextMock);
     }
+
+    public function testReturnsEmptyStringWhenNoTaxonIsSelected(): void
+    {
+        /** @var Environment&MockObject $twigMock */
+        $twigMock = $this->createMock(Environment::class);
+        /** @var ContentConfigurationInterface&MockObject $contentConfigurationMock */
+        $contentConfigurationMock = $this->createMock(ContentConfigurationInterface::class);
+        $this->productsGridByTaxonContentElementRenderer->setTwigEnvironment($twigMock);
+        $contentConfigurationMock->expects(self::once())->method('getConfiguration')->willReturn([
+            'products_grid_by_taxon' => null,
+        ]);
+        $this->channelContextMock->expects(self::never())->method('getChannel');
+        $this->productsProviderMock->expects(self::never())->method('getProductsByTaxonCode');
+        $twigMock->expects(self::never())->method('render');
+        self::assertSame('', $this->productsGridByTaxonContentElementRenderer->render($contentConfigurationMock));
+    }
 }

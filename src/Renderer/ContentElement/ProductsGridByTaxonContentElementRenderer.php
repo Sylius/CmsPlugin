@@ -62,7 +62,11 @@ final class ProductsGridByTaxonContentElementRenderer extends AbstractContentEle
 
     public function render(ContentConfigurationInterface $contentConfiguration): string
     {
-        $taxonCode = $contentConfiguration->getConfiguration()['products_grid_by_taxon'];
+        $taxonCode = $contentConfiguration->getConfiguration()['products_grid_by_taxon'] ?? null;
+        if (null === $taxonCode) {
+            return '';
+        }
+
         $channel = $this->channelContext->getChannel();
 
         if ($this->productsRepository instanceof ProductsProviderInterface) {
