@@ -1,6 +1,7 @@
 sylius_cms_shop_collection_show:
     path: /collections/{code}
     methods: [GET]
+    condition: "request.get('template') matches '#^@SyliusCmsPlugin/shop/collection/[a-z_]+\\\\.html\\\\.twig$#D'"
     defaults:
         _controller: sylius_cms.controller.collection::showAction
         _sylius:
