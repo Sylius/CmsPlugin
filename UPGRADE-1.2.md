@@ -95,3 +95,21 @@ can be added to the same `autoimport` section.
 
 See the documentation for setup and configuration details:
 https://docs.sylius.com/cms-plugin/development/wysiwyg-editors
+
+### Shop collection show route accepts only configured templates
+
+The `sylius_cms_shop_collection_show` route (`/{_locale}/collections/{code}`) takes the template to render
+from the `template` query parameter. It now renders only templates listed in the plugin configuration,
+any other value (or a missing one) results in a 404 response.
+
+`@SyliusCmsPlugin/shop/collection/name.html.twig` is always allowed, overriding it in
+`templates/bundles/SyliusCmsPlugin/shop/collection/name.html.twig` keeps working.
+
+If your application calls this route with its own template, add it to the configuration:
+
+```yaml
+sylius_cms:
+    templates:
+        collection_show:
+            - 'shop/collection/my_collection.html.twig'
+```

@@ -24,6 +24,8 @@ final class SyliusCmsExtension extends AbstractResourceExtension implements Prep
 {
     use PrependDoctrineMigrationsTrait;
 
+    private const DEFAULT_COLLECTION_SHOW_TEMPLATE = '@SyliusCmsPlugin/shop/collection/name.html.twig';
+
     public function load(array $configs, ContainerBuilder $container): void
     {
         $configuration = new Configuration();
@@ -31,6 +33,10 @@ final class SyliusCmsExtension extends AbstractResourceExtension implements Prep
 
         $container->setParameter('sylius_cms.templates.pages', $config['templates']['pages']);
         $container->setParameter('sylius_cms.templates.blocks', $config['templates']['blocks']);
+        $container->setParameter(
+            'sylius_cms.templates.collection_show',
+            array_values(array_unique([self::DEFAULT_COLLECTION_SHOW_TEMPLATE, ...$config['templates']['collection_show']])),
+        );
 
         $container->setParameter('sylius_cms.wysiwyg_editor', $config['wysiwyg_editor']);
 
