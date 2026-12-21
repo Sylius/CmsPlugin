@@ -1,6 +1,7 @@
 sylius_cms_shop_collection_show:
     path: /collections/{code}
     methods: [GET]
+    condition: "service('sylius_cms_collection_show_template').isAllowed(request.query.get('template', ''))"
     defaults:
         _controller: sylius_cms.controller.collection::showAction
         _sylius:

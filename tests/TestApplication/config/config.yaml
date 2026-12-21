@@ -15,6 +15,8 @@ sylius_cms:
     templates:
         pages:
             - "shop/template/custom_page.html.twig"
+        collection_show:
+            - "shop/collection/custom_name.html.twig"
 
 sylius_twig_hooks:
     hooks:

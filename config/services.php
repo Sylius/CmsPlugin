@@ -8,6 +8,7 @@ use Sylius\CmsPlugin\Doctrine\ORM\Extension\EnabledAndAvailableExtension;
 use Sylius\CmsPlugin\MediaProvider\ProviderInterface;
 use Sylius\CmsPlugin\Menu\MenuReorder;
 use Sylius\CmsPlugin\Provider\ResourceTemplateProvider;
+use Sylius\CmsPlugin\Routing\CollectionShowTemplateChecker;
 use Sylius\CmsPlugin\Sorter\CollectionsSorter;
 use Sylius\CmsPlugin\Uploader\MediaUploader;
 use Sylius\Component\Core\Filesystem\Adapter\FlysystemFilesystemAdapter;
@@ -61,6 +62,10 @@ return static function (ContainerConfigurator $container) {
         ->args([service('parameter_bag')]);
 
     $services->set('sylius_cms.menu.reorder', MenuReorder::class);
+
+    $services->set('sylius_cms.routing.collection_show_template_checker', CollectionShowTemplateChecker::class)
+        ->args(['%sylius_cms.templates.collection_show%'])
+        ->tag('routing.condition_service', ['alias' => 'sylius_cms_collection_show_template']);
 
     $services->set(EnabledAndAvailableExtension::class)
         ->args([
