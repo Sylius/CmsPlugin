@@ -14,29 +14,16 @@ declare(strict_types=1);
 namespace Tests\Sylius\CmsPlugin\Unit\Validator;
 
 use Doctrine\Common\Collections\ArrayCollection;
-use PHPUnit\Framework\MockObject\MockObject;
-use PHPUnit\Framework\TestCase;
 use Sylius\CmsPlugin\Entity\CollectibleInterface;
 use Sylius\CmsPlugin\Entity\CollectionInterface;
 use Sylius\CmsPlugin\Form\Type\CollectionType;
 use Sylius\CmsPlugin\Validator\CollectionMatchesTypeValidator;
 use Sylius\CmsPlugin\Validator\Constraint\CollectionMatchesType;
-use Symfony\Component\Validator\Context\ExecutionContextInterface;
-use Symfony\Component\Validator\Violation\ConstraintViolationBuilderInterface;
+use Symfony\Component\Validator\ConstraintValidatorInterface;
+use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
 
-final class CollectionMatchesTypeValidatorTest extends TestCase
+final class CollectionMatchesTypeValidatorTest extends ConstraintValidatorTestCase
 {
-    private CollectionMatchesTypeValidator $validator;
-
-    private ExecutionContextInterface&MockObject $context;
-
-    protected function setUp(): void
-    {
-        $this->validator = new CollectionMatchesTypeValidator();
-        $this->context = $this->createMock(ExecutionContextInterface::class);
-        $this->validator->initialize($this->context);
-    }
-
     public function testNoViolationWhenCollectionsMatchType(): void
     {
         $constraint = new CollectionMatchesType(type: CollectionType::PAGE);
@@ -47,9 +34,9 @@ final class CollectionMatchesTypeValidatorTest extends TestCase
         $collectible = $this->createMock(CollectibleInterface::class);
         $collectible->method('getCollections')->willReturn(new ArrayCollection([$collection]));
 
-        $this->context->expects(self::never())->method('buildViolation');
-
         $this->validator->validate($collectible, $constraint);
+
+        $this->assertNoViolation();
     }
 
     public function testViolationWhenCollectionTypeDoesNotMatch(): void
@@ -63,17 +50,14 @@ final class CollectionMatchesTypeValidatorTest extends TestCase
         $collectible = $this->createMock(CollectibleInterface::class);
         $collectible->method('getCollections')->willReturn(new ArrayCollection([$collection]));
 
-        $violationBuilder = $this->createMock(ConstraintViolationBuilderInterface::class);
-        $violationBuilder->method('atPath')->willReturnSelf();
-        $violationBuilder->method('setParameter')->willReturnSelf();
-        $violationBuilder->expects(self::once())->method('addViolation');
-
-        $this->context->expects(self::once())
-            ->method('buildViolation')
-            ->with($constraint->message)
-            ->willReturn($violationBuilder);
-
         $this->validator->validate($collectible, $constraint);
+
+        $this->buildViolation($constraint->message)
+            ->atPath('property.path.collections')
+            ->setParameter('{{ collection }}', 'My Block Collection')
+            ->setParameter('{{ type }}', CollectionType::PAGE)
+            ->assertRaised()
+        ;
     }
 
     public function testNoViolationWhenCollectionsAreEmpty(): void
@@ -83,9 +67,9 @@ final class CollectionMatchesTypeValidatorTest extends TestCase
         $collectible = $this->createMock(CollectibleInterface::class);
         $collectible->method('getCollections')->willReturn(new ArrayCollection());
 
-        $this->context->expects(self::never())->method('buildViolation');
-
         $this->validator->validate($collectible, $constraint);
+
+        $this->assertNoViolation();
     }
 
     public function testViolationForEachInvalidCollection(): void
@@ -108,16 +92,22 @@ final class CollectionMatchesTypeValidatorTest extends TestCase
             new ArrayCollection([$validCollection, $invalidCollection1, $invalidCollection2]),
         );
 
-        $violationBuilder = $this->createMock(ConstraintViolationBuilderInterface::class);
-        $violationBuilder->method('atPath')->willReturnSelf();
-        $violationBuilder->method('setParameter')->willReturnSelf();
-        $violationBuilder->expects(self::exactly(2))->method('addViolation');
-
-        $this->context->expects(self::exactly(2))
-            ->method('buildViolation')
-            ->with($constraint->message)
-            ->willReturn($violationBuilder);
-
         $this->validator->validate($collectible, $constraint);
+
+        $this->buildViolation($constraint->message)
+            ->atPath('property.path.collections')
+            ->setParameter('{{ collection }}', 'Page Collection')
+            ->setParameter('{{ type }}', CollectionType::MEDIA)
+            ->buildNextViolation($constraint->message)
+            ->atPath('property.path.collections')
+            ->setParameter('{{ collection }}', 'Block Collection')
+            ->setParameter('{{ type }}', CollectionType::MEDIA)
+            ->assertRaised()
+        ;
+    }
+
+    protected function createValidator(): ConstraintValidatorInterface
+    {
+        return new CollectionMatchesTypeValidator();
     }
 }
