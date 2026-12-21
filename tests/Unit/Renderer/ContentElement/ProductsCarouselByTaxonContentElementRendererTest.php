@@ -154,4 +154,20 @@ final class ProductsCarouselByTaxonContentElementRendererTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         @new ProductsCarouselByTaxonContentElementRenderer($productRepositoryMock, $channelContextMock);
     }
+
+    public function testReturnsEmptyStringWhenNoTaxonIsSelected(): void
+    {
+        /** @var Environment&MockObject $twigMock */
+        $twigMock = $this->createMock(Environment::class);
+        /** @var ContentConfigurationInterface&MockObject $contentConfigurationMock */
+        $contentConfigurationMock = $this->createMock(ContentConfigurationInterface::class);
+        $this->productsCarouselByTaxonContentElementRenderer->setTwigEnvironment($twigMock);
+        $contentConfigurationMock->expects(self::once())->method('getConfiguration')->willReturn([
+            'products_carousel_by_taxon' => null,
+        ]);
+        $this->channelContextMock->expects(self::never())->method('getChannel');
+        $this->productsProviderMock->expects(self::never())->method('getProductsByTaxonCode');
+        $twigMock->expects(self::never())->method('render');
+        self::assertSame('', $this->productsCarouselByTaxonContentElementRenderer->render($contentConfigurationMock));
+    }
 }
